@@ -14,6 +14,8 @@ jobs:
         preset: [ReleaseWithInstall]   # what Kefir ships; Release (no network install) does not link since v0.13.960
     runs-on: ${{ matrix.os }}
     container: devkitpro/devkita64:20250728
+    permissions:
+      contents: write
 
     steps:
     - uses: actions/checkout@v3
@@ -47,3 +49,16 @@ jobs:
       with:
         name: kefir-hub-${{ matrix.preset }}
         path: build/${{ matrix.preset }}/kefir-hub.nro
+
+    # Anonymus: deja el .nro compilado en la rama 'nro' (se descarga con git, sin artefactos)
+    - name: Publicar nro en la rama nro
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+      run: |
+        mkdir -p /tmp/nro_out
+        cp build/${{ matrix.preset }}/kefir-hub.nro /tmp/nro_out/
+        cd /tmp/nro_out
+        git init -q
+        git checkout -q -b nro
+        git add kefir-hub.nro
+        git -c user.name=anonymus-ci -c user.email=ci@anonymus.local commit -qm "kefir-hub ${GITHUB_SHA}"
+        git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" nro
