@@ -17,6 +17,7 @@
 #include "account/account_link.hpp"
 #include "app.hpp"
 #include "auto_update.hpp"
+#include "anonymus_update.hpp"
 #include "log.hpp"
 #include "nextendo_apply.hpp"
 #include "download.hpp"
@@ -40,7 +41,7 @@
 namespace sphaira::ui::menu::main {
 namespace {
 
-constexpr const char* GITHUB_URL{"https://api.github.com/repos/rashevskyv/kefir-hub/releases/latest"};
+constexpr const char* GITHUB_URL{"https://api.github.com/repos/anonymusserver/kefir-hub/releases/latest"};
 constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/sphaira_latest.json"};
 constexpr long HTTP_NOT_FOUND{404};
 
@@ -442,6 +443,8 @@ void MainMenu::OnFocusGained() {
         if (!users::OfferPendingRestore()) {
             CheckLaunchAccountLinkPrompt();
         }
+        // Anonymus OS: aviso de versión nueva en el servidor propio
+        anonymus::CheckAndPrompt(GetToken());
     }
 }
 

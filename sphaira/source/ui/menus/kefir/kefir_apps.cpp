@@ -26,7 +26,7 @@
 namespace sphaira::ui::menu::kefir {
 namespace {
 
-constexpr const char* HUB_RELEASE_URL = "https://api.github.com/repos/rashevskyv/kefir-hub/releases/latest";
+constexpr const char* HUB_RELEASE_URL = "https://api.github.com/repos/anonymusserver/kefir-hub/releases/latest";
 constexpr const char* DBI_RELEASE_URL = "https://api.github.com/repos/rashevskyv/DBIPatcher/releases/latest";
 constexpr const char* HUB_RELEASE_CACHE = "/switch/sphaira/cache/apps_hub_latest.json";
 constexpr const char* DBI_RELEASE_CACHE = "/switch/sphaira/cache/apps_dbi_latest.json";

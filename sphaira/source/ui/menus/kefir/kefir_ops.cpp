@@ -1,4 +1,5 @@
 #include "ui/menus/kefir/kefir_internal.hpp"
+#include "anonymus_update.hpp"
 #include "ui/menus/kefir/kefir_firmware.hpp"
 #include "ui/menus/kefir/kefir_firmware_cleanup.hpp"
 #include "ui/menus/kefir/kefir_changelog.hpp"
@@ -112,6 +113,11 @@ void Menu::StartManualZipFirmware(const fs::FsPath& zip_path) {
 }
 
 void Menu::InstallKefir(const UpdaterEntry& entry, std::function<void()> on_success) {
+    // Anonymus OS: nunca se instala el Kefir original encima; se actualiza desde el servidor propio
+    if (anonymus::IsInstalled()) {
+        anonymus::PromptFromUpdater(GetToken());
+        return;
+    }
     if (!EnoughSdSpace(KEFIR_NEED_MB)) {
         return;
     }
@@ -122,6 +128,11 @@ void Menu::InstallKefir(const UpdaterEntry& entry, std::function<void()> on_succ
 }
 
 void Menu::RunKefirInstall(const UpdaterEntry& entry, std::function<void()> on_success) {
+    // Anonymus OS: nunca se instala el Kefir original encima; se actualiza desde el servidor propio
+    if (anonymus::IsInstalled()) {
+        anonymus::PromptFromUpdater(GetToken());
+        return;
+    }
     if (!EnoughSdSpace(KEFIR_NEED_MB)) {
         return;
     }

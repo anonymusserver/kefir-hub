@@ -91,6 +91,7 @@ add_executable(sphaira
     source/ui/menus/kefir/kefir_links.cpp
     source/ui/menus/kefir/kefir_draw.cpp
     source/ui/menus/kefir/kefir_ops.cpp
+    source/anonymus_update.cpp
     source/ui/menus/kefir/kefir_changelog.cpp
     source/ui/menus/kefir/kefir_changelog_page.cpp
     source/ui/menus/kefir/kefir_apps.cpp

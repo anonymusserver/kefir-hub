@@ -19,7 +19,7 @@
 namespace sphaira::ui {
 namespace {
 
-constexpr const char* GITHUB_RELEASES_URL{"https://api.github.com/repos/rashevskyv/kefir-hub/releases/latest"};
+constexpr const char* GITHUB_RELEASES_URL{"https://api.github.com/repos/anonymusserver/kefir-hub/releases/latest"};
 constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/sphaira_latest.json"};
 // ponytail: the newest 30 releases; a Hub more than 30 releases behind sees only those
 auto ReleaseListUrl(const std::string& repo) -> std::string {
