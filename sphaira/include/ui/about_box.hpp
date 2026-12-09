@@ -11,7 +11,7 @@ public:
     // with a target: "What's new", the notes of every release after `installed` up to `target`
     // of the GitHub repository `repo` ("owner/name"), each headed by `product`
     explicit AboutBox(std::string installed = {}, std::string target = {},
-                      std::string repo = "rashevskyv/kefir-hub", std::string product = "Kefir Hub");
+                      std::string repo = "anonymusserver/kefir-hub", std::string product = "Kefir Hub");
 
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;

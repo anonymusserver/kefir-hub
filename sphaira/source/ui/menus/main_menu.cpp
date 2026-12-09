@@ -22,6 +22,7 @@
 #include "app.hpp"
 #include "frame_pacing.hpp"
 #include "auto_update.hpp"
+#include "anonymus_update.hpp"
 #include "log.hpp"
 #include "openpak_apply.hpp"
 #include "download.hpp"
@@ -48,7 +49,7 @@
 namespace sphaira::ui::menu::main {
 namespace {
 
-constexpr const char* GITHUB_URL{"https://api.github.com/repos/rashevskyv/kefir-hub/releases/latest"};
+constexpr const char* GITHUB_URL{"https://api.github.com/repos/anonymusserver/kefir-hub/releases/latest"};
 constexpr fs::FsPath CACHE_PATH{"/switch/sphaira/cache/sphaira_latest.json"};
 constexpr long HTTP_NOT_FOUND{404};
 
@@ -482,6 +483,8 @@ void MainMenu::OnFocusGained() {
         // last = on top: the firmware the user wanted before a Kefir update (a box pushed in the constructor would sit under the menu)
         kefir::ResumeFirmwareAfterKefir();
 #endif
+        // Anonymus OS: aviso de versión nueva en el servidor propio
+        anonymus::CheckAndPrompt(GetToken());
     }
 }
 
