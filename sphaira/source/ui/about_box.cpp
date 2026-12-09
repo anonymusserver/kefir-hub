@@ -25,7 +25,7 @@ auto ReleaseListUrl(const std::string& repo) -> std::string {
 }
 
 auto ReleaseListCachePath(const std::string& repo) -> fs::FsPath {
-    if (repo == "rashevskyv/kefir-hub") {
+    if (repo == "anonymusserver/kefir-hub") {
         return "/switch/sphaira/cache/sphaira_releases.json";
     }
     return "/switch/sphaira/cache/" + repo.substr(repo.find('/') + 1) + "_releases.json";
@@ -329,7 +329,7 @@ void AboutBox::Draw(NVGcontext* vg, Theme* theme) {
     nvgText(vg, m_pos.x + 42.f, m_pos.y + 64.f, ver_display.c_str(), nullptr);
 
     nvgTextAlign(vg, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
-    const std::string right = IsWhatsNew() ? "Update"_i18n + ": " + m_target : std::string{"github.com/rashevskyv/kefir-hub"};
+    const std::string right = IsWhatsNew() ? "Update"_i18n + ": " + m_target : std::string{"github.com/anonymusserver/kefir-hub"};
     nvgText(vg, m_pos.x + m_pos.w - 42.f, m_pos.y + 64.f, right.c_str(), nullptr);
     nvgRestore(vg);
 
