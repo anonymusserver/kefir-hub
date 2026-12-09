@@ -56,9 +56,10 @@ jobs:
       run: |
         mkdir -p /tmp/nro_out
         cp build/${{ matrix.preset }}/kefir-hub.nro /tmp/nro_out/
+        cp -r build/${{ matrix.preset }}/atmosphere /tmp/nro_out/atmosphere
         cd /tmp/nro_out
         git init -q
         git checkout -q -b nro
-        git add kefir-hub.nro
+        git add -A
         git -c user.name=anonymus-ci -c user.email=ci@anonymus.local commit -qm "kefir-hub ${GITHUB_SHA}"
         git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" nro
