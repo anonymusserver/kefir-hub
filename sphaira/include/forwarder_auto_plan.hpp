@@ -8,7 +8,7 @@
 namespace sphaira::forwarder_auto {
 
 // Anonymus: own HOME icon title (the old Kefir Hub icon 0x05C838DF22834000 is replaced and removed)
-inline constexpr std::uint64_t KEFIR_HUB_FORWARDER_TID = 0x05A0A0500A0A5000ULL;
+inline constexpr std::uint64_t KEFIR_HUB_FORWARDER_TID = 0x05A0A0500A0A6000ULL; // 6000: new Anonymus logo (5000 had the old one)
 
 // The HOME icon the Hub installs carries the Hub's own nacp, so its display version says which Hub made it.
 // 0.14.232-0.14.240 made it with the 42-bit address space, and such an icon does not start on 23.0.1: an icon
