@@ -134,10 +134,7 @@ inline auto Decide(LaunchSource src, bool new_installed, bool old_installed) -> 
     Plan p{};
     switch (src) {
     case LaunchSource::NewForwarder:
-        if (old_installed) {
-            p.delete_old = true;
-            p.notice = Notice::OldWillBeRemoved;
-        }
+        (void)old_installed; // Anonymus: the user's other HOME icons stay
         break;
     case LaunchSource::OldForwarder:
         if (!new_installed) {
@@ -157,7 +154,7 @@ inline auto Decide(LaunchSource src, bool new_installed, bool old_installed) -> 
             p.install_new = true;
         }
         if (old_installed) {
-            p.delete_old = true;
+            /* Anonymus: never remove the user's other HOME icons */
         }
         if (!new_installed || old_installed) {
             p.notice = Notice::PreferHomeIcon;
