@@ -65,8 +65,8 @@ endif()
 # create nacp
 nx_generate_nacp(
     OUTPUT kefir-hub.nacp
-    NAME "Kefir Hub"
-    AUTHOR Kefir
+    NAME "Anonymus OS"
+    AUTHOR "Anonymus Server"
     VERSION ${sphaira_VERSION}
 )
 

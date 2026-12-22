@@ -176,7 +176,7 @@ auto Menu::OfferDeleteHubCopy(const NroEntry& e) -> bool {
     // the list entry keeps only the short NACP: compare the name the same way IsKefirHubNacp does.
     const char* entry_name = e.GetName();
     if (!App::GetReplaceHbmenuEnable() ||
-        (std::strcmp(entry_name, "Kefir Hub") != 0 && std::strcmp(entry_name, "sphaira") != 0)) {
+        (std::strcmp(entry_name, "Kefir Hub") != 0 && std::strcmp(entry_name, "sphaira") != 0 && std::strcmp(entry_name, "Anonymus OS") != 0)) {
         return false;
     }
     if (!strcasecmp(e.path.s, "/hbmenu.nro") || !strcasecmp(e.path.s, App::GetExePath().s)) {

@@ -75,7 +75,7 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
     const float w = SCREEN_WIDTH - 2.f * x;
     float y = 90.f;
 
-    gfx::drawText(vg, x, y, 44.f, theme->GetColour(ThemeEntryID_TEXT), "Kefir Hub");
+    gfx::drawText(vg, x, y, 44.f, theme->GetColour(ThemeEntryID_TEXT), "Anonymus OS");
     gfx::drawTextArgs(vg, x + w, y + 14.f, 20.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "v%s", APP_VERSION);
     y += 70.f;
     gfx::drawRect(vg, x, y, w, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));
@@ -103,7 +103,7 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
         const float s = 192.f;
         const float ix = (SCREEN_WIDTH - s) / 2.f;
         gfx::drawImage(vg, ix, y, s, s, m_icon, 12.f);
-        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, y + s + 12.f, 22.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "Kefir Hub");
+        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, y + s + 12.f, 22.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "Anonymus OS");
     }
 
     gfx::drawRect(vg, 0.f, SCREEN_HEIGHT - 70.f, SCREEN_WIDTH, 1.f, theme->GetColour(ThemeEntryID_LINE_SEPARATOR));

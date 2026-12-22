@@ -675,6 +675,21 @@ App::App(const char* argv0) {
 
     // try and load previous theme, default to previous version otherwise.
     fs::FsPath theme_path = m_theme_path.Get();
+    // Anonymus: the first time, a stock Kefir theme becomes the Anonymus theme (later the user's choice stays)
+    {
+        constexpr const char* flag = "/config/anonymus/theme_applied";
+        fs::FsNativeSd sd;
+        if (!sd.FileExists(flag)) {
+            const std::string cur{theme_path.s};
+            if (cur.empty() || cur.find("romfs:/themes/") == 0) {
+                theme_path = DEFAULT_THEME_PATH;
+                m_theme_path.Set(theme_path.s);
+            }
+            sd.CreateDirectoryRecursively("/config/anonymus");
+            const std::vector<u8> one{'1'};
+            sd.write_entire_file(flag, one);
+        }
+    }
     ThemeMeta theme_meta;
     if (R_SUCCEEDED(romfsInit())) {
         ON_SCOPE_EXIT(romfsExit());

@@ -268,6 +268,10 @@ void App::LoadTheme(const ThemeMeta& meta) {
         for (auto& e : THEME_ENTRIES) {
             m_theme.elements[e.id] = LoadElement(theme_data.elements[e.id], e.type);
         }
+        // Anonymus: a picture as background still needs a solid colour (checkboxes, tabs, wave brightness)
+        if (m_theme.elements[ThemeEntryID_BACKGROUND].type == ElementType::Texture) {
+            m_theme.elements[ThemeEntryID_BACKGROUND].colour = m_theme.elements[ThemeEntryID_POPUP].colour;
+        }
     }
 }
 

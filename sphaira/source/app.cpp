@@ -65,7 +65,7 @@ bool LoadThemeMeta(const fs::FsPath& path, ThemeMeta& meta);
 
 bool IsKefirHubNacp(const NacpStruct& nacp) {
     const auto name = nacp_util::GetName(nacp);
-    return !std::strcmp(name, "Kefir Hub") || !std::strcmp(name, "sphaira");
+    return !std::strcmp(name, "Kefir Hub") || !std::strcmp(name, "sphaira") || !std::strcmp(name, "Anonymus OS");
 }
 
 
