@@ -3,7 +3,7 @@
 //
 // - Lee la versión instalada de sdmc:/switch/anonymus-updater/version (primera línea).
 // - Pregunta al servidor GET /os/latest.json  -> {"version": "1.6", ...}
-//   (dirección en sdmc:/config/anonymus/server.txt, por defecto http://213.37.118.12:8080).
+//   (dirección en sdmc:/config/anonymus/server.txt, por defecto http://213.37.118.12:8090).
 // - Si hay versión nueva, deja un aviso para Ultrahand en
 //   sdmc:/config/ultrahand/notifications/anonymus.notify, que lo muestra encima de HOME o del juego.
 // - Avisa una vez por encendido y por versión; vuelve a mirar cada 30 minutos.
@@ -23,7 +23,7 @@
 #include <unistd.h>
 
 #define INNER_HEAP_SIZE 0x80000
-#define DEFAULT_SERVER "http://213.37.118.12:8080"
+#define DEFAULT_SERVER "http://213.37.118.12:8090"
 #define SERVER_FILE "sdmc:/config/anonymus/server.txt"
 #define VERSION_FILE "sdmc:/switch/anonymus-updater/version"
 #define NOTIFY_DIR "sdmc:/config/ultrahand/notifications"

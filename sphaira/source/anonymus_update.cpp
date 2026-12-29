@@ -22,7 +22,7 @@
 namespace sphaira::anonymus {
 namespace {
 
-constexpr const char* DEFAULT_SERVER = "http://213.37.118.12:8080";
+constexpr const char* DEFAULT_SERVER = "http://213.37.118.12:8090";
 constexpr const char* SERVER_FILE = "/config/anonymus/server.txt";
 constexpr const char* VERSION_FILE = "/switch/anonymus-updater/version";
 
