@@ -2,6 +2,10 @@
 
 Newest first. One heading per version; add 1-3 lines per delivery (see AGENTS.md).
 
+## v0.14.819 — Anonymus: OS + firmware from one prompt
+One prompt for both; firmware installs on the next Hub launch (emuMMC, battery or charger).
+host tests: not run; nro: CI; switch: pending.
+
 ## v0.14.818 — Anonymus update server moves to port 8090
 The router reserves 8080; default server of the Hub and the notify sysmodule is now :8090.
 host tests: not run; nro: CI; switch: pending.

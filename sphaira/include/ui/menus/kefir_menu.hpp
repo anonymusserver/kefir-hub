@@ -62,6 +62,8 @@ struct Menu final : MenuBase {
     void Update(Controller* controller, TouchInfo* touch) override;
     void Draw(NVGcontext* vg, Theme* theme) override;
     void OnFocusGained() override;
+    // Anonymus: descarga e instala este firmware en cuanto cargue la lista
+    void SetAutoFirmware(const std::string& version) { m_auto_firmware = version; }
 
 private:
     void FetchLinks();
@@ -82,6 +84,7 @@ private:
     void SyncKefirPage(); // the Kefir tab shows the changelog of the Kefir entry the links offer
     void DrawKefirTab(NVGcontext* vg, Theme* theme);
     void DownloadFirmware(const UpdaterEntry& entry);
+    void TryAutoFirmware();
     void OpenManualFirmwarePicker();
     void StartManualZipFirmware(const fs::FsPath& zip_path);
     // acked_downgrade_fix carries a downgrade already acknowledged before the
@@ -118,6 +121,7 @@ private:
     bool m_retry_on_connect{};
     std::string m_error_message;
     std::string m_current_kefir;
+    std::string m_auto_firmware;
     std::string m_current_firmware;
     std::string m_supported_firmware;
     std::string m_console_revision;

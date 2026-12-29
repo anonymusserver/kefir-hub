@@ -364,12 +364,29 @@ void Menu::FetchLinks() {
                     BuildSectionedEntries(m_entries, entries);
                     m_tile_entries = TileSlots(m_entries);
                     SetIndex(m_index);
+                    TryAutoFirmware();
                     return true;
                 }}
             );
+            TryAutoFirmware();
             return true;
         }}
     );
+}
+
+void Menu::TryAutoFirmware() {
+    if (m_auto_firmware.empty()) {
+        return;
+    }
+    for (const auto& entry : m_entries) {
+        if (entry.type != UpdaterEntryType::Firmware || detail::IsVersionLower(entry.name, m_auto_firmware) || detail::IsVersionLower(m_auto_firmware, entry.name)) {
+            continue;
+        }
+        m_auto_firmware.clear(); // una sola vez
+        const auto chosen = entry;
+        StartFirmwareDownload(chosen, std::nullopt);
+        return;
+    }
 }
 
 void Menu::SetIndex(s64 index) {

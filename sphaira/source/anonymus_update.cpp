@@ -4,6 +4,9 @@
 #include "defines.hpp"
 #include "download.hpp"
 #include "fs.hpp"
+#include "hats_version.hpp"
+#include "ui/menus/kefir_menu.hpp"
+#include "ui/menus/kefir/kefir_firmware.hpp"
 #include "i18n.hpp"
 #include "log.hpp"
 #include "net.hpp"
@@ -15,6 +18,7 @@
 #include "ui/progress_box.hpp"
 
 #include <yyjson.h>
+#include <cctype>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -37,6 +41,9 @@ constexpr const char* REMOVE_APPS[] = {"/switch/TorrentShopNX", "/switch/pipensx
 constexpr s64 NEED_MB = 400;
 
 bool g_prompted{};
+
+// firmware aceptado junto con el update: se instala al volver a abrir el Hub
+constexpr const char* PENDING_FW_FILE = "/config/anonymus/pending_fw.txt";
 
 std::string Trim(std::string s) {
     while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ' || s.back() == '\t' || s.back() == '/')) {
@@ -71,6 +78,7 @@ std::string ServerUrl() {
 struct Remote {
     std::string version;
     std::string notes;
+    std::string firmware; // firmware que admite ese paquete (opcional)
 };
 
 bool ParseRemote(const std::vector<u8>& data, Remote& out) {
@@ -84,6 +92,9 @@ bool ParseRemote(const std::vector<u8>& data, Remote& out) {
     }
     if (const char* n = yyjson_get_str(yyjson_obj_get(root, "notes"))) {
         out.notes = n;
+    }
+    if (const char* fw = yyjson_get_str(yyjson_obj_get(root, "firmware"))) {
+        out.firmware = fw;
     }
     yyjson_doc_free(doc);
     return !out.version.empty();
@@ -198,18 +209,83 @@ void RunUpdate(const std::string& version) {
     });
 }
 
+// true si la consola tiene un firmware más antiguo que "target"
+bool FirmwareBehind(const std::string& target) {
+    const auto current = hats::getSystemFirmware();
+    if (target.empty() || current.empty() || !std::isdigit(static_cast<unsigned char>(current[0]))) {
+        return false;
+    }
+    return ui::menu::kefir::detail::IsVersionLower(current, target);
+}
+
+// batería suficiente o cargador puesto
+bool SafeForFirmware() {
+    u32 percent{};
+    PsmChargerType charger{PsmChargerType_Unconnected};
+    if (R_SUCCEEDED(psmInitialize())) {
+        psmGetBatteryChargePercentage(&percent);
+        psmGetChargerType(&charger);
+        psmExit();
+    }
+    if (percent >= 40 || charger != PsmChargerType_Unconnected) {
+        return true;
+    }
+    App::Push<ui::OptionBox>("Para instalar el firmware conecta el cargador o carga la consola hasta el 40 %.\n\nDespués vuelve a abrir Anonymus Hub.", "OK"_i18n);
+    return false;
+}
+
+void StartFirmware(const std::string& target) {
+    if (!SafeForFirmware()) {
+        return;
+    }
+    std::remove(PENDING_FW_FILE);
+    auto menu = std::make_unique<ui::menu::kefir::Menu>(std::nullopt, ui::menu::kefir::UpdaterTab::Firmware);
+    menu->SetAutoFirmware(target);
+    App::Push(std::move(menu));
+}
+
+// con el paquete al día: instala el firmware ya aceptado o lo ofrece
+void CheckFirmware() {
+    const auto target = ui::menu::kefir::detail::ReadCurrentKefirSupportedFirmware();
+    if (!App::IsEmummc() || !FirmwareBehind(target)) {
+        std::remove(PENDING_FW_FILE);
+        return;
+    }
+    if (!ReadFirstLine(PENDING_FW_FILE).empty()) {
+        StartFirmware(target);
+        return;
+    }
+    App::Push<ui::OptionBox>(
+        "Tienes 1 actualización pendiente:\n\nFirmware " + target + "\n\nSe descarga, se instala y la consola se reinicia. No la apagues.",
+        "Más tarde", "Instalar", 1, [target](auto op) {
+            if (op && *op == 1) {
+                StartFirmware(target);
+            }
+        });
+}
+
 void ShowPrompt(const Remote& remote) {
     const auto current = InstalledVersion();
-    std::string msg = "¡Hay una nueva versión de Anonymus OS!\n\n";
+    const bool with_fw = App::IsEmummc() && FirmwareBehind(remote.firmware);
+    std::string msg = with_fw ? "Tienes 2 actualizaciones pendientes: Anonymus OS y firmware " + remote.firmware + "\n\n"
+                              : std::string{"¡Hay una nueva versión de Anonymus OS!\n\n"};
     msg += "Tienes: " + (current.empty() ? std::string{"?"} : current) + "\n";
     msg += "Nueva: " + remote.version + "\n";
     if (!remote.notes.empty()) {
         msg += "\n" + remote.notes + "\n";
     }
-    msg += "\n¿Actualizar ahora?";
+    msg += with_fw ? "\nPrimero se instala Anonymus OS. Al volver a abrir Anonymus Hub se instala el firmware.\n\n¿Actualizar ahora?" : "\n¿Actualizar ahora?";
     const auto version = remote.version;
-    App::Push<ui::OptionBox>(msg, "Más tarde", "Actualizar", 1, [version](auto op) {
+    const auto firmware = with_fw ? remote.firmware : std::string{};
+    App::Push<ui::OptionBox>(msg, "Más tarde", "Actualizar", 1, [version, firmware](auto op) {
         if (op && *op == 1) {
+            if (!firmware.empty()) {
+                fs::FsNativeSd{}.CreateDirectoryRecursively("/config/anonymus");
+                if (FILE* f = std::fopen(PENDING_FW_FILE, "w")) {
+                    std::fputs(firmware.c_str(), f);
+                    std::fclose(f);
+                }
+            }
             RunUpdate(version);
         }
     });
@@ -226,6 +302,9 @@ void Fetch(std::stop_token token, bool from_updater) {
                 if (from_updater) {
                     App::Push<ui::OptionBox>("No se pudo conectar con el servidor de Anonymus OS.\n\nComprueba la conexión a internet e inténtalo de nuevo.", "OK"_i18n);
                 }
+                if (!from_updater) {
+                    CheckFirmware();
+                }
                 return true;
             }
             const auto current = InstalledVersion();
@@ -235,6 +314,8 @@ void Fetch(std::stop_token token, bool from_updater) {
                 ShowPrompt(remote);
             } else if (from_updater) {
                 App::Push<ui::OptionBox>("Anonymus OS está al día (versión " + current + ").", "OK"_i18n);
+            } else {
+                CheckFirmware();
             }
             return true;
         }});

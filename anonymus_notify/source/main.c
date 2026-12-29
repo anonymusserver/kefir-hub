@@ -143,7 +143,7 @@ static bool parse_server(const char* url, char* host, size_t host_size, char* po
 }
 
 // pide /os/latest.json y saca "version"; true si lo consigue
-static bool fetch_remote_version(char* out, size_t out_size) {
+static bool fetch_remote_version(char* out, size_t out_size, char* firmware, size_t firmware_size) {
     char url[256];
     if (!read_first_line(SERVER_FILE, url, sizeof(url)) || strncmp(url, "http://", 7) != 0) {
         snprintf(url, sizeof(url), "%s", DEFAULT_SERVER);
@@ -176,6 +176,7 @@ static bool fetch_remote_version(char* out, size_t out_size) {
     setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
 
     bool ok = false;
+    firmware[0] = '\0';
     if (connect(fd, res->ai_addr, res->ai_addrlen) == 0) {
         char req[256];
         const int len = snprintf(req, sizeof(req),
@@ -201,6 +202,13 @@ static bool fetch_remote_version(char* out, size_t out_size) {
                     memcpy(out, q1 + 1, (size_t)(q2 - q1 - 1));
                     out[q2 - q1 - 1] = '\0';
                     ok = true;
+                }
+                const char* fkey = strstr(body, "\"firmware\"");
+                const char* f1 = fkey ? strchr(fkey + 10, '"') : NULL;
+                const char* f2 = f1 ? strchr(f1 + 1, '"') : NULL;
+                if (f1 && f2 && (size_t)(f2 - f1 - 1) < firmware_size) {
+                    memcpy(firmware, f1 + 1, (size_t)(f2 - f1 - 1));
+                    firmware[f2 - f1 - 1] = '\0';
                 }
             }
         }
@@ -234,7 +242,11 @@ static bool is_newer(const char* current, const char* candidate) {
     return false;
 }
 
-static void write_notification(const char* installed, const char* remote) {
+static void write_notification(const char* installed, const char* remote, const char* firmware) {
+    char current_fw[16];
+    const u32 v = hosversionGet();
+    snprintf(current_fw, sizeof(current_fw), "%u.%u.%u", (unsigned)HOSVER_MAJOR(v), (unsigned)HOSVER_MINOR(v), (unsigned)HOSVER_MICRO(v));
+    const bool with_fw = firmware[0] && is_newer(current_fw, firmware);
     mkdir("sdmc:/config", 0777);
     mkdir("sdmc:/config/ultrahand", 0777);
     mkdir(NOTIFY_DIR, 0777);
@@ -242,10 +254,17 @@ static void write_notification(const char* installed, const char* remote) {
     if (!f) {
         return;
     }
-    fprintf(f,
-        "{\"text\":\"Nueva version de Anonymus OS: %s (tienes %s). Abre Kefir Hub para actualizar.\","
-        "\"duration\":30000,\"title\":\"Anonymus OS\",\"priority\":20}\n",
-        remote, installed);
+    if (with_fw) {
+        fprintf(f,
+            "{\"text\":\"Tienes 2 actualizaciones pendientes: Anonymus OS %s y firmware %s. Abre Anonymus Hub.\","
+            "\"duration\":30000,\"title\":\"Anonymus OS\",\"priority\":20}\n",
+            remote, firmware);
+    } else {
+        fprintf(f,
+            "{\"text\":\"Nueva version de Anonymus OS: %s (tienes %s). Abre Anonymus Hub para actualizar.\","
+            "\"duration\":30000,\"title\":\"Anonymus OS\",\"priority\":20}\n",
+            remote, installed);
+    }
     fclose(f);
 }
 
@@ -313,13 +332,14 @@ int main(int argc, char* argv[]) {
             wait = RETRY_WAIT;
         } else {
             char remote[64];
-            if (!fetch_remote_version(remote, sizeof(remote))) {
+            char firmware[16];
+            if (!fetch_remote_version(remote, sizeof(remote), firmware, sizeof(firmware))) {
                 wait = RETRY_WAIT * 5;
             } else {
                 // la versión instalada puede cambiar sin reiniciar el módulo: se relee siempre
                 read_first_line(VERSION_FILE, installed, sizeof(installed));
                 if (is_newer(installed, remote) && strcmp(notified, remote) != 0) {
-                    write_notification(installed, remote);
+                    write_notification(installed, remote, firmware);
                     snprintf(notified, sizeof(notified), "%s", remote);
                 }
             }
