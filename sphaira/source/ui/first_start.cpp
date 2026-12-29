@@ -76,7 +76,7 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
     const float w = SCREEN_WIDTH - 2.f * x;
     float y = 90.f;
 
-    gfx::drawText(vg, x, y, 44.f, theme->GetColour(ThemeEntryID_TEXT), "Anonymus OS");
+    gfx::drawText(vg, x, y, 44.f, theme->GetColour(ThemeEntryID_TEXT), "Anonymus Hub");
     gfx::drawTextArgs(vg, x + w, y + 14.f, 20.f, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT_INFO), "v%s", APP_VERSION);
     y += 70.f;
     gfx::drawChromeLine(vg, theme, x, y, w, ThemeEntryID_LINE_SEPARATOR);
@@ -98,13 +98,13 @@ void FirstStart::Draw(NVGcontext* vg, Theme* theme) {
         y += (bounds[3] - bounds[1]) + 28.f;
     };
 
-    para("Kefir Hub is now installing its own icon on the HOME Menu (a forwarder). From now on start Kefir Hub from that icon: it then gets all the memory and the USB port. The Homebrew Menu and the Album give it only a part."_i18n);
+    para("Anonymus Hub is now installing its own icon on the HOME Menu (a forwarder). From now on start Anonymus Hub from that icon: it then gets all the memory and the USB port. The Homebrew Menu and the Album give it only a part."_i18n);
 
     if (m_icon) {
         const float s = 192.f;
         const float ix = (SCREEN_WIDTH - s) / 2.f;
         gfx::drawImage(vg, ix, y, s, s, m_icon, 12.f);
-        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, y + s + 12.f, 22.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "Anonymus OS");
+        gfx::drawTextArgs(vg, SCREEN_WIDTH / 2.f, y + s + 12.f, 22.f, NVG_ALIGN_CENTER | NVG_ALIGN_TOP, theme->GetColour(ThemeEntryID_TEXT), "Anonymus Hub");
     }
 
     gfx::drawChromeLine(vg, theme, 0.f, SCREEN_HEIGHT - 70.f, SCREEN_WIDTH, ThemeEntryID_LINE_SEPARATOR);

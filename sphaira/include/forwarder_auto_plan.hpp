@@ -34,7 +34,7 @@ inline auto IsKefirHubName(std::string_view raw_name) -> bool {
         c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
     // Anonymus: only our own icon name, so other icons with "anonymus" in the name are never removed
-    return name.find("kefir") != std::string::npos || name.find("sphaira") != std::string::npos || name == "anonymus os";
+    return name.find("kefir") != std::string::npos || name.find("sphaira") != std::string::npos || name == "anonymus os" || name == "anonymus hub";
 }
 
 // Homebrew Menu / HBL forwarders. Kefir Hub / Sphaira titles are not this —

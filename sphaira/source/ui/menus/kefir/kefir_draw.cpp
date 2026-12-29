@@ -1,3 +1,4 @@
+#include "anonymus_update.hpp"
 #include "ui/menus/kefir/kefir_internal.hpp"
 #include "ui/menus/kefir/kefir_firmware.hpp"
 #include "ui/menus/kefir/kefir_changelog.hpp"
@@ -14,7 +15,7 @@ using namespace detail;
 void Menu::Draw(NVGcontext* vg, Theme* theme) {
     MenuBase::Draw(vg, theme);
 
-    const std::string tab_names[UPDATER_TAB_COUNT]{"Kefir"_i18n, "Firmware"_i18n, "Apps"_i18n};
+    const std::string tab_names[UPDATER_TAB_COUNT]{anonymus::IsInstalled() ? std::string{"Anonymus"} : std::string{"Kefir"_i18n}, "Firmware"_i18n, "Apps"_i18n};
     const char* tab_labels[UPDATER_TAB_COUNT]{tab_names[0].c_str(), tab_names[1].c_str(), tab_names[2].c_str()};
     gfx::drawTabBar(vg, theme, UPDATER_TAB_BAR, tab_labels, UPDATER_TAB_COUNT, static_cast<s64>(m_tab));
 
@@ -74,6 +75,13 @@ void Menu::Draw(NVGcontext* vg, Theme* theme) {
 }
 
 void Menu::DrawKefirTab(NVGcontext* vg, Theme* theme) {
+    if (anonymus::IsInstalled()) {
+        const auto& area = UPDATER_KEFIR_PAGE;
+        const std::string info = "Anonymus OS " + anonymus::InstalledVersion() + "\n\nPulsa A para buscar actualizaciones en tu servidor.";
+        gfx::drawTextBox(vg, area.x + 100.f, area.y + area.h / 2.f - 40.f, 26.f, area.w - 200.f,
+            theme->GetColour(ThemeEntryID_TEXT), info.c_str(), NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
+        return;
+    }
     if (m_kefir_page) {
         m_kefir_page->Draw(vg, theme);
         return;

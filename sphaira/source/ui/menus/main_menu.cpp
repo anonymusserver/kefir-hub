@@ -172,7 +172,7 @@ void MainMenu::CheckForUpdate() {
                 }
                 const auto version = release.tag.c_str();
 
-                if (!version::IsNewer(APP_VERSION, version)) {
+                if (anonymus::IsInstalled() || !version::IsNewer(APP_VERSION, version)) {
                     log_write("[UpdateCheck] Installed %s >= remote %s; no update required\n", APP_VERSION, version);
                     m_update_state = UpdateState::None;
                     auto_update::SetJobState(auto_update::JobState::Idle);

@@ -262,7 +262,7 @@ auto InstallKefirHubForwarder(u64 kefirhub_tid) -> bool {
         config.icon = ImageGetDefaultIcon();
     }
 
-    config.name = "Anonymus OS";
+    config.name = "Anonymus Hub";
     config.author = "Anonymus Server";
     std::string nro_name = nacp_util::GetName(config.nacp);
     if (!nro_name.empty()) {
@@ -320,8 +320,8 @@ void ThreadFunc(void*) {
     // start: make it again under the same title id (not while we run from it: then the next launch does it)
     if (!plan.install_new && new_installed && src != LaunchSource::NewForwarder) {
         // Anonymus: the HOME icon still says Kefir Hub (or has its picture): make it again with our name and icon
-        if (const auto icon_name = TitleName(kefirhub_tid); !icon_name.empty() && icon_name != "Anonymus OS") {
-            log_write("[ForwarderAuto] the HOME icon is not Anonymus OS yet: making it again\n");
+        if (const auto icon_name = TitleName(kefirhub_tid); !icon_name.empty() && icon_name != "Anonymus Hub") {
+            log_write("[ForwarderAuto] the HOME icon is not Anonymus Hub yet: making it again\n");
             plan.install_new = true;
         } else if (const auto ver = TitleVersion(kefirhub_tid); InstalledIconNeedsReinstall(ver)) {
             log_write("[ForwarderAuto] the HOME icon was made by %s (42-bit): making it again\n", ver.c_str());

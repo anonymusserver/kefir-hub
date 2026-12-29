@@ -1,4 +1,5 @@
 // The Apps tab of the Updater: what is on the card, what is newer, and A to get it.
+#include "anonymus_update.hpp"
 #include "ui/menus/kefir/kefir_apps.hpp"
 #include "ui/menus/kefir/kefir_sync.hpp"
 #include "ui/menus/appstore.hpp"
@@ -204,9 +205,9 @@ void AppsTab::Build() {
 
     // the Hub row is there even when the Hub runs from a path the scan does not cover (/hbmenu.nro)
     {
-        AppRow row{.name = "Kefir Hub", .path = hub_path.s, .installed = APP_VERSION, .source = AppSource::Hub};
+        AppRow row{.name = anonymus::IsInstalled() ? "Anonymus Hub" : "Kefir Hub", .path = hub_path.s, .installed = APP_VERSION, .source = AppSource::Hub};
         auto_update::Release release;
-        if (auto_update::ReadRelease(HUB_RELEASE_CACHE, release)) {
+        if (!anonymus::IsInstalled() && auto_update::ReadRelease(HUB_RELEASE_CACHE, release)) {
             const int best = auto_update::SelectBestAsset(release.assets, App::GetExePath().s);
             if (best >= 0) {
                 row.latest = release.tag;

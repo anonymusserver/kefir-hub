@@ -1,3 +1,4 @@
+#include "anonymus_update.hpp"
 #include "ui/about_box.hpp"
 #include "ui/nvg_util.hpp"
 #include "ui/nvg_onyx.hpp"
@@ -266,7 +267,7 @@ void AboutBox::RefreshFooterActions() {
 void AboutBox::ApplyRelease(const char* tag, const std::string& text, const std::string& download_url) {
     m_text = text.empty() ? "No changelog entries found for the latest release."_i18n : text;
 
-    if (tag && !download_url.empty() && version::IsNewer(APP_VERSION, tag)
+    if (!anonymus::IsInstalled() && tag && !download_url.empty() && version::IsNewer(APP_VERSION, tag)
         && !version::IsEqual(App::GetAutoUpdateSkip(), tag)) {
         const auto job = auto_update::GetJob();
         if (job.state != auto_update::JobState::Downloading

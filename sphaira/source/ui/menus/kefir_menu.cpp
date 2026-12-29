@@ -7,6 +7,7 @@
 #include "ui/sidebar.hpp"
 #include "ui/option_box.hpp"
 #include "app.hpp"
+#include "anonymus_update.hpp"
 #include "net.hpp"
 #include "fs.hpp"
 #include "i18n.hpp"
@@ -31,7 +32,9 @@ Menu::Menu(std::optional<fs::FsPath> manual_firmware, UpdaterTab tab) : MenuBase
     this->SetActions(
         std::make_pair(Button::A, Action{"Open"_i18n, [this](){
             if (m_tab == UpdaterTab::Kefir) {
-                if (m_kefir_page) {
+                if (anonymus::IsInstalled()) {
+                    anonymus::PromptFromUpdater(GetToken());
+                } else if (m_kefir_page) {
                     m_kefir_page->Activate();
                 }
             } else if (m_tab == UpdaterTab::Apps) {
@@ -477,7 +480,7 @@ void Menu::SetTab(UpdaterTab tab) {
 
 void Menu::SyncKefirPage() {
     UpdaterEntry entry;
-    if (!FindKefirUpdate(entry)) {
+    if (anonymus::IsInstalled() || !FindKefirUpdate(entry)) {
         m_kefir_page.reset();
         return;
     }

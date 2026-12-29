@@ -1,4 +1,5 @@
 #include "auto_update.hpp"
+#include "anonymus_update.hpp"
 #include "app.hpp"
 #include "defines.hpp"
 #include "download.hpp"
@@ -54,6 +55,10 @@ void SetJobProgress(float progress) {
 }
 
 void SetAvailable(std::string version, std::string url) {
+    // Anonymus: the upstream Hub must never replace the branded one; updates come from the own server
+    if (anonymus::IsInstalled()) {
+        return;
+    }
     std::lock_guard lock(g_job_mutex);
     g_job.state = JobState::Available;
     g_job.progress = 0.f;

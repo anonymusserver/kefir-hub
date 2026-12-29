@@ -86,6 +86,17 @@ std::string getSystemVersionString() {
     const std::string cfw = ams == "Unknown" ? "" : "AMS " + ams;
 #endif
     std::string kefir = getKefirVersion();
+    // Anonymus: show our own release instead of the Kefir base
+    if (FILE* f = fopen("/switch/anonymus-updater/version", "r")) {
+        char buf[32]{};
+        if (fgets(buf, sizeof(buf), f)) {
+            const std::string v{buf, std::strcspn(buf, "\r\n")};
+            if (!v.empty()) {
+                kefir = "Anonymus " + v;
+            }
+        }
+        fclose(f);
+    }
 
     std::string sys_str;
     if (fw != "Unknown" && !cfw.empty()) {
